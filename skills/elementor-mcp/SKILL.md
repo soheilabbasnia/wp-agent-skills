@@ -111,6 +111,13 @@ When building or styling an Elementor page for Persian or Arabic sites:
 
 ---
 
+## Child-Theme-First & Elementor V4 Rules
+
+- **NO Custom CSS on Pages/Widgets:** Never use `add-custom-css` or widget Custom CSS for custom stylesheets or `<style>`/`<script>` hacks. Use Global Kit tokens (`__globals__`) for Elementor styling, and place all custom CSS/JS/PHP in the **active Child Theme** (`assets/css/`, `assets/js/`, `inc/`). See [`wp-child-theme-architecture`](../wp-child-theme-architecture/SKILL.md).
+- **Elementor V4 Atomic Elements:** When working with `e-component`, `e-collection-loop`, `elementor/query/{id}`, or dynamic V4 templates, also follow [`elementor-v4-atomic`](../elementor-v4-atomic/SKILL.md) (including publishing components with `action: "publish"` and saving `snapshots/` before major edits).
+
+---
+
 ## References Directory
 Detailed documentation on advanced capabilities:
 - [`references/site-settings.md`](references/site-settings.md) — Configuring Global Kit colors and typography.

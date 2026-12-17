@@ -172,3 +172,9 @@ When reviewing pages in browser automation:
 - Check that icons and directional indicators point appropriately (e.g. back/forward).
 - Confirm no text wrapping collisions or diacritics clipping across mobile viewports (375px) and desktop (1280px).
 - For RTL checks, always crop to the specific widget — never full page.
+
+---
+
+## Related Skills & Governance
+- **Child-Theme-First:** Any custom CSS, JS, HTML, or PHP fixes discovered during operations MUST go into the active Child Theme, never into Elementor page Custom CSS or `novamira-sandbox/`. See [`wp-child-theme-architecture`](../wp-child-theme-architecture/SKILL.md).
+- **Full Cache Chain:** After `wp elementor flush-css`, also clear WooCommerce transients and the active page cache (`rocket_clean_domain()` / `advanced-cache.php` / host cache). See [`wp-woocommerce-rtl-perf`](../wp-woocommerce-rtl-perf/SKILL.md).
