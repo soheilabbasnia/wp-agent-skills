@@ -123,10 +123,17 @@ add_shortcode( 'my_feature', function ( $atts ) {
 
 ---
 
-## 3. Safe Migration & Deployment Checklist
+## 3. Pre-Flight Dry-Run, Audits & Safe Deployment Checklist
 
 1. **Verify Active Child Theme:** Confirm `wp_get_theme()->get_stylesheet()` is a child theme. If only a parent theme is active, create and activate a child theme first.
 2. **Backup First:** Create a `ZipArchive` backup of the child theme in `wp-content/backups/` before modifying files.
-3. **Lint Locally:** Run `php -l` on every PHP file before deploying.
-4. **Prevent `Cannot redeclare`:** When moving functions from Code Snippets, Angie, or `novamira-sandbox/` into `inc/*.php`, **disable or delete the old snippet/sandbox file BEFORE activating the new module**, or wrap shared helpers with `function_exists()` / class guards.
-5. **Purge Full Cache Chain:** After deploying CSS/JS/PHP changes, clear Elementor CSS cache, WooCommerce transients (if applicable), and the active page cache (WP Rocket / LiteSpeed / `advanced-cache.php`).
+3. **Syntax & Collision Dry-Run:**
+   - Run `php -l` on every PHP file before deploying.
+   - Guard direct access (`defined( 'ABSPATH' ) || exit;`) and wrap shared helpers in `if ( ! function_exists( '...' ) )`.
+   - When moving functions from Code Snippets, Angie, or `novamira-sandbox/` into `inc/*.php`, **disable or delete the old snippet/sandbox file BEFORE activating the new module** to prevent `Cannot redeclare` fatal errors.
+4. **Hook & Code Quality Audit:**
+   - `elementor/query/{id}` callbacks use `$wpdb` + `static $running = false;` (never `WP_Query`/`get_posts`).
+   - Shortcodes use `ob_start()` / `ob_get_clean()` (never raw `echo`).
+   - WooCommerce order meta uses HPOS APIs (`$order->get_meta()`, `wc_get_page_screen_id('shop-order')`).
+   - `MutationObserver` callbacks are idempotent (`:not([data-bound])`).
+5. **Purge Full Cache Chain & Smoke Test:** After deploying CSS/JS/PHP changes, clear Elementor CSS cache, WooCommerce transients (if applicable), and the active page cache (WP Rocket / LiteSpeed / `advanced-cache.php`), then run a `curl` HTTP `200` + error-string check on `/`, key pages, and `/wp-json/`. If REST/MCP disconnects, fall back to manual `curl` & log inspection per `RULES.md`.

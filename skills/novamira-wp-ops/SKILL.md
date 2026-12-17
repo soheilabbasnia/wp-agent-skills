@@ -32,11 +32,32 @@ Operational protocol for managing live WordPress sites via **Novamira** (`novami
 
 ---
 
-## 2. Angie / Code Snippets Discipline
+## 2. Pre-Flight Dry-Run & Post-Deploy Smoke Audit
 
-- Before publishing any Angie snippet (`angie-publish-snippet`), always run `angie-validate-snippet`.
-- Never leave `dev-mode` enabled after testing.
-- Consolidate production snippets into the Child Theme's `inc/*.php` modules.
+1. **Pre-Flight Dry-Run (Before Touching Live Site):**
+   - Run `php -l` on every new/edited PHP file locally.
+   - Check for symbol collisions (`function_exists`, `class_exists`, duplicate function/shortcode names across `inc/*.php` and active snippets).
+   - For DB replacements, run `--dry-run` first and inspect the exact affected count.
+   - Before publishing Angie snippets (`angie-publish-snippet`), always run `angie-validate-snippet`, and never leave `dev-mode` enabled.
+   - Deploy **one logical change at a time** so any regression is immediately isolated.
+
+2. **Post-Deploy Smoke Audit (Immediately After Every Change):**
+   Run a lightweight `curl` check against key routes (`/`, `/shop/`, `/wp-json/`):
+   ```bash
+   for path in "/" "/wp-json/"; do
+     code=$(curl -sS -o /tmp/wp_check.html -w "%{http_code}" -m 10 "https://example.com${path}")
+     echo "${path} -> HTTP ${code}"
+     grep -iE "Fatal error|Parse error|Uncaught|Warning:" /tmp/wp_check.html | head -n 5 || true
+   done
+   ```
+
+3. **Fatal Error / MCP-Disconnect Fallback:**
+   If a change causes `HTTP 500/502/503`, a white screen, or breaks WordPress REST / Novamira / MCP connectivity:
+   - **Do NOT guess or stop silently.** Manually inspect the live site:
+     - Run `curl -i -sS -m 10 "https://example.com/"` and `curl -i -sS -m 10 "https://example.com/?nowprocket"` to check the HTTP status, headers, and whether HTML truncates mid-render (e.g., right after `</header>`).
+     - Check `https://example.com/wp-json/` to verify whether WordPress REST is alive or crashing before `rest_api_init`.
+     - If SSH/host access is available, check `tail -n 50 wp-content/debug.log` / PHP error logs and `php -l` on the last modified child-theme files.
+   - Report the **exact** HTTP status, failing URL, exact PHP error/line (if visible), the last change applied, and the backup path in `wp-content/backups/` for immediate restore.
 
 ---
 

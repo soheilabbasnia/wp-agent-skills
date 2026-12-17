@@ -18,7 +18,8 @@ Every project using this suite enforces [`RULES.md`](RULES.md) and [`wp-child-th
 - **ALL custom CSS, JS, HTML templates, and PHP MUST live inside the active Child Theme** (`inc/*.php`, `assets/css/`, `assets/js/`, `template-parts/`).
 - **NEVER** put custom CSS on Elementor pages/widgets or inside `html` widgets.
 - **NEVER** leave persistent production code inside `wp-content/novamira-sandbox/`.
-- Always back up (`ZipArchive` to `wp-content/backups/`) and lint (`php -l`) before live theme changes.
+- **Pre-Flight Dry-Run & Audits:** Always back up (`ZipArchive` to `wp-content/backups/`), lint (`php -l`), check for symbol collisions, run `--dry-run` on DB changes, and run a `curl` HTTP `200` smoke test after deploying.
+- **Fatal / MCP-Disconnect Fallback:** If a change triggers `500`/`503` or cuts off MCP/REST access, immediately inspect the site manually via `curl` (`/` & `/?nowprocket` & `/wp-json/`) and logs to report the exact error and rollback path.
 
 ---
 
